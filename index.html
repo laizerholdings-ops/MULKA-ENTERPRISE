@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MULKA ENTERPRISE | Powering Infrastructure</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background-color: #020617; /* Fallback color */
+        }
+        
+        /* Global Video Background */
+        #video-bg-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        #video-bg-container video {
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            object-fit: cover;
+        }
+
+        /* Video Overlay for contrast */
+        .video-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(2, 6, 23, 0.4), rgba(2, 6, 23, 0.7));
+            z-index: -1;
+        }
+
+        section { scroll-margin-top: 5rem; }
+
+        /* Scroll Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            will-change: transform, opacity;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Pulsing WhatsApp Animation */
+        @keyframes pulse-green {
+            0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.6); }
+            70% { box-shadow: 0 0 0 15px rgba(37, 211, 102, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+        }
+        .animate-whatsapp { animation: pulse-green 2s infinite; }
+
+        /* Interactive Card Effects */
+        .service-card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        @media (min-width: 768px) {
+            .service-card:hover { transform: translateY(-8px); }
+        }
+
+        /* FAQ Transition */
+        .faq-content { max-height: 0; overflow: hidden; transition: max-height 0.4s cubic-bezier(0, 1, 0, 1); }
+        .faq-item.active .faq-content { max-height: 500px; transition: max-height 0.4s ease-in-out; }
+        .faq-item.active .chevron { transform: rotate(180deg); }
+        
+        .bg-whatsapp { background-color: #25D366; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Glassmorphism Classes */
+        .glass-light { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); }
+        .glass-dark { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px); }
+    </style>
+</head>
+<body class="text-slate-900 overflow-x-hidden selection:bg-amber-500 selection:text-white">
+
+    <!-- Fixed Video Background -->
+    <div id="video-bg-container">
+        <video autoplay loop muted playsinline poster="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&q=80&w=2000">
+            <source src="background.mp4" type="video/mp4">
+        </video>
+        <div class="video-overlay"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-500 py-4 md:py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center">
+                <span class="text-xl md:text-2xl font-black tracking-tighter text-white uppercase">
+                    MULKA <span class="text-amber-500">ENTERPRISE</span>
+                </span>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="text-gray-300 hover:text-amber-500 text-sm font-semibold transition-colors">Home</a>
+                    <a href="#services" class="text-gray-300 hover:text-amber-500 text-sm font-semibold transition-colors">Services</a>
+                    <a href="#portfolio" class="text-gray-300 hover:text-amber-500 text-sm font-semibold transition-colors">Portfolio</a>
+                    <a href="#about" class="text-gray-300 hover:text-amber-500 text-sm font-semibold transition-colors">About Us</a>
+                    <a href="#contact" class="text-gray-300 hover:text-amber-500 text-sm font-semibold transition-colors">Contacts</a>
+                    <button class="bg-amber-500 hover:bg-amber-600 text-slate-950 px-6 py-2.5 rounded-full font-bold text-sm transition-all transform hover:scale-105 shadow-lg shadow-amber-500/20">
+                        Request Quote
+                    </button>
+                </div>
+
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="text-white p-2" aria-label="Toggle Menu">
+                        <i data-lucide="menu" class="w-8 h-8"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Overlay -->
+        <div id="mobile-menu" class="hidden md:hidden bg-slate-950/95 backdrop-blur-xl border-t border-white/10 absolute w-full left-0 top-full p-6 space-y-4 shadow-2xl">
+            <a href="#home" class="block text-gray-200 text-lg font-medium py-2">Home</a>
+            <a href="#services" class="block text-gray-200 text-lg font-medium py-2">Services</a>
+            <a href="#portfolio" class="block text-gray-200 text-lg font-medium py-2">Portfolio</a>
+            <a href="#about" class="block text-gray-200 text-lg font-medium py-2">About Us</a>
+            <a href="#contact" class="block text-gray-200 text-lg font-medium py-2">Contacts</a>
+            <button class="w-full bg-amber-500 text-slate-950 py-4 rounded-xl font-bold text-lg">Request Quote</button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative h-[95vh] md:h-screen flex items-center overflow-hidden">
+        <div class="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl text-center md:text-left">
+                <div class="inline-flex items-center px-4 py-1.5 rounded-full bg-amber-500/20 border border-amber-500/30 text-amber-500 text-xs md:text-sm font-bold mb-6">
+                    100% BLACK YOUTH OWNED
+                </div>
+                <h1 class="text-4xl md:text-7xl font-extrabold text-white leading-tight mb-6 uppercase tracking-tight opacity-0 animate-[fadeInUp_0.8s_ease_forwards]">
+                    Powering <br class="hidden md:block"/> Infrastructure. <br />
+                    <span class="text-amber-500 italic">Building the Future.</span>
+                </h1>
+                <p class="text-base md:text-xl text-gray-300 mb-10 max-w-2xl mx-auto md:mx-0 opacity-0 animate-[fadeInUp_0.8s_ease_0.2s_forwards]">
+                    A diversified South African leader delivering high-quality solutions across 
+                    Manufacturing, Energy & Utilities, and Civil Engineering since 2015.
+                </p>
+                <div class="flex flex-col sm:flex-row justify-center md:justify-start gap-4 opacity-0 animate-[fadeInUp_0.8s_ease_0.4s_forwards]">
+                    <a href="#contact" class="px-8 py-4 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-full font-bold text-lg transition-all flex items-center justify-center gap-2 group shadow-xl">
+                        Request a Quote <i data-lucide="arrow-right" class="group-hover:translate-x-1 transition-transform" size="20"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Description Section -->
+    <section id="description" class="py-20 md:py-32 glass-dark text-white border-y border-white/5 reveal">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 md:gap-20 items-center">
+                <div>
+                    <h2 class="text-amber-500 text-xs font-black uppercase tracking-[0.3em] mb-4 text-center md:text-left">Our Mission</h2>
+                    <h3 class="text-3xl md:text-5xl font-bold mb-8 uppercase tracking-tight text-center md:text-left leading-tight">Operational Philosophy</h3>
+                    <div class="space-y-6 text-gray-400 text-sm md:text-base leading-relaxed text-center md:text-left">
+                        <p>Mulka Enterprise operates at the intersection of technical excellence and socioeconomic empowerment. Since our founding in 2015, we have committed to more than just service delivery; we have committed to the industrial transformation of South Africa.</p>
+                        <p>Our strategy involves leveraging local youth talent and integrating advanced engineering methodologies to solve complex infrastructure challenges.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
+                    <div class="p-6 md:p-8 rounded-3xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all group">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-500/20 flex items-center justify-center mb-6 group-hover:bg-amber-500 transition-colors">
+                            <i data-lucide="target" class="text-amber-500 group-hover:text-slate-900 transition-colors"></i>
+                        </div>
+                        <h4 class="font-bold text-white mb-2 uppercase text-sm">Vision</h4>
+                        <p class="text-gray-500 text-xs md:text-sm">The primary partner for infrastructure revitalization across SADC.</p>
+                    </div>
+                    <div class="p-6 md:p-8 rounded-3xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all group">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-500/20 flex items-center justify-center mb-6 group-hover:bg-amber-500 transition-colors">
+                            <i data-lucide="award" class="text-amber-500 group-hover:text-slate-900 transition-colors"></i>
+                        </div>
+                        <h4 class="font-bold text-white mb-2 uppercase text-sm">Values</h4>
+                        <p class="text-gray-500 text-xs md:text-sm">Integrity, reliability, and precision in every contract.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-20 md:py-32 glass-light reveal">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <!-- Image column replaced with a stylized badge since the previous image was broken -->
+                <div class="relative flex justify-center lg:justify-start order-2 lg:order-1">
+                    <div class="absolute -top-10 -left-10 w-40 md:w-64 h-40 md:h-64 bg-amber-100/50 rounded-full blur-3xl animate-pulse"></div>
+                    <div class="relative z-10 bg-slate-950 p-10 md:p-16 rounded-[3rem] shadow-2xl border-b-8 border-amber-500 text-center transform hover:scale-105 transition-transform duration-500">
+                        <p class="text-amber-500 text-6xl md:text-8xl font-black counter mb-2" data-target="10">0</p>
+                        <p class="text-white font-black uppercase text-sm md:text-lg tracking-widest leading-tight">Years of Active<br/>Excellence</p>
+                        <div class="mt-8 flex justify-center gap-2">
+                            <div class="w-2 h-2 rounded-full bg-amber-500"></div>
+                            <div class="w-2 h-2 rounded-full bg-amber-500/50"></div>
+                            <div class="w-2 h-2 rounded-full bg-amber-500/20"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="lg:order-2">
+                    <h2 class="text-3xl md:text-5xl font-bold text-slate-950 mb-8 uppercase tracking-tight">About Us</h2>
+                    <p class="text-gray-600 text-base md:text-lg leading-relaxed mb-8">
+                        Established in 2015, <strong>MULKA ENTERPRISE</strong> is a proudly South African, <strong>100% Black Youth-Owned</strong> company. We are driven by a mission to revitalize our industrial landscape through relentless engineering innovation.
+                    </p>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="flex items-center gap-3 p-5 rounded-3xl bg-white border border-slate-100 shadow-sm">
+                            <div class="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center">
+                                <i data-lucide="check-circle-2" class="text-amber-500 w-5 h-5"></i>
+                            </div>
+                            <div><h4 class="font-bold text-slate-900 uppercase text-[10px] tracking-wider">VAT Registered</h4></div>
+                        </div>
+                        <div class="flex items-center gap-3 p-5 rounded-3xl bg-white border border-slate-100 shadow-sm">
+                            <div class="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center">
+                                <i data-lucide="check-circle-2" class="text-amber-500 w-5 h-5"></i>
+                            </div>
+                            <div><h4 class="font-bold text-slate-900 uppercase text-[10px] tracking-wider">EME Level 1</h4></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="py-20 md:py-32 glass-dark text-white reveal">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 px-4">
+                <h2 class="text-3xl md:text-5xl font-bold mb-4 uppercase tracking-tight text-white">Our Services</h2>
+                <p class="text-amber-500 font-bold uppercase text-xs tracking-[0.2em]">Utility & Manufacturing Specialization</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="service-card bg-slate-900/50 backdrop-blur rounded-3xl overflow-hidden flex flex-col border border-white/10 shadow-2xl">
+                    <img src="https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&q=80&w=800" class="h-48 w-full object-cover grayscale hover:grayscale-0 transition-all duration-500" alt="Energy Solutions">
+                    <div class="p-8">
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="w-12 h-12 rounded-2xl bg-amber-500 text-slate-900 flex items-center justify-center"><i data-lucide="zap"></i></div>
+                            <span class="text-2xl font-black text-white/20"><span class="counter" data-target="59">0</span>%</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3 uppercase">Energy & Utilities</h3>
+                        <p class="text-gray-400 text-sm">Providing high-efficiency energy systems across the Southern African region.</p>
+                    </div>
+                </div>
+                <div class="service-card bg-slate-900/50 backdrop-blur rounded-3xl overflow-hidden flex flex-col border border-white/10 shadow-2xl">
+                    <img src="https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&q=80&w=800" class="h-48 w-full object-cover grayscale hover:grayscale-0 transition-all duration-500" alt="Manufacturing">
+                    <div class="p-8">
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="w-12 h-12 rounded-2xl bg-white text-slate-900 flex items-center justify-center"><i data-lucide="factory"></i></div>
+                            <span class="text-2xl font-black text-white/20"><span class="counter" data-target="21">0</span>%</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3 uppercase">Manufacturing</h3>
+                        <p class="text-gray-400 text-sm">Precision metal fabrication and industrial production for corporate sectors.</p>
+                    </div>
+                </div>
+                <div class="service-card bg-slate-900/50 backdrop-blur rounded-3xl overflow-hidden flex flex-col border border-white/10 shadow-2xl">
+                    <img src="https://images.unsplash.com/photo-1541123437800-1bb1317badc2?auto=format&fit=crop&q=80&w=800" class="h-48 w-full object-cover grayscale hover:grayscale-0 transition-all duration-500" alt="Civil Engineering">
+                    <div class="p-8">
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="w-12 h-12 rounded-2xl bg-white text-slate-900 flex items-center justify-center"><i data-lucide="building-2"></i></div>
+                            <span class="text-2xl font-black text-white/20"><span class="counter" data-target="20">0</span>%</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3 uppercase">Civil Engineering</h3>
+                        <p class="text-gray-400 text-sm">Road construction, earthworks, and specialized infrastructure development.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Portfolio Section -->
+    <section id="portfolio" class="py-20 md:py-32 glass-light reveal">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h3 class="text-3xl md:text-5xl font-bold text-slate-950 mb-12 uppercase tracking-tight">Project Gallery</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-4xl mx-auto">
+                <div class="relative overflow-hidden rounded-3xl aspect-video group cursor-pointer">
+                    <img src="https://images.unsplash.com/photo-1516937941344-00b4e0337589?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover group-hover:scale-110 transition-all" alt="Metal Fabrication">
+                    <div class="absolute inset-0 bg-slate-950/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <span class="text-white font-bold uppercase tracking-widest text-xs">Metal Fabrication</span>
+                    </div>
+                </div>
+                <div class="relative overflow-hidden rounded-3xl aspect-video group cursor-pointer">
+                    <img src="https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover group-hover:scale-110 transition-all" alt="Utility Supply">
+                    <div class="absolute inset-0 bg-slate-950/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <span class="text-white font-bold uppercase tracking-widest text-xs">Utility Supply</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="py-20 md:py-32 glass-dark text-white reveal">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-amber-500 font-black uppercase text-xs tracking-widest mb-4">Client Success</h2>
+            <h3 class="text-3xl md:text-5xl font-bold mb-12 uppercase tracking-tight">3 Success Testimonies</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="p-8 rounded-3xl bg-white/5 border border-white/10 text-center">
+                    <div class="flex justify-center text-amber-500 mb-6"><i data-lucide="star" fill="currentColor"></i><i data-lucide="star" fill="currentColor"></i><i data-lucide="star" fill="currentColor"></i><i data-lucide="star" fill="currentColor"></i><i data-lucide="star" fill="currentColor"></i></div>
+                    <p class="text-gray-400 italic mb-8">"Mulka Enterprise delivered exceptional quality on our Gauteng municipal project. Expertise is unmatched."</p>
+                    <p class="font-bold uppercase text-[10px] tracking-widest">Tshepo M. (Joburg)</p>
+                </div>
+                <div class="p-8 rounded-3xl bg-white/5 border border-white/10 text-center">
+                    <div class="flex justify-center text-amber-500 mb-6"><i data-lucide="star" fill="currentColor"></i><i data-lucide="star" fill="currentColor"></i><i data-lucide="star" fill="currentColor"></i><i data-lucide="star" fill="currentColor"></i><i data-lucide="star" fill="currentColor"></i></div>
+                    <p class="text-gray-400 italic mb-8">"Reliable and compliant. We've partnered with them for industrial fabrication and the detail is impressive."</p>
+                    <p class="font-bold uppercase text-[10px] tracking-widest">Sarah L. (Durban)</p>
+                </div>
+                <div class="p-8 rounded-3xl bg-white/5 border border-white/10 text-center">
+                    <div class="flex justify-center text-amber-500 mb-6"><i data-lucide="star" fill="currentColor"></i><i data-lucide="star" fill="currentColor"></i><i data-lucide="star" fill="currentColor"></i><i data-lucide="star" fill="currentColor"></i><i data-lucide="star" fill="currentColor"></i></div>
+                    <p class="text-gray-400 italic mb-8">"The road infrastructure team was professional and efficient. Finished ahead of schedule."</p>
+                    <p class="font-bold uppercase text-[10px] tracking-widest">Sipho K. (Cape Town)</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="py-20 md:py-32 glass-light reveal">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h3 class="text-3xl md:text-5xl font-bold text-center text-slate-950 mb-12 uppercase tracking-tight">5 Key Questions</h3>
+            <div class="space-y-4">
+                <div class="faq-item border border-slate-200 rounded-2xl bg-white/80">
+                    <button class="w-full flex justify-between items-center p-6 text-left faq-trigger uppercase text-xs font-bold tracking-widest">
+                        Is MULKA ENTERPRISE registered?
+                        <i data-lucide="chevron-down" class="text-amber-500 chevron transition-transform duration-300"></i>
+                    </button>
+                    <div class="faq-content"><div class="p-6 pt-0 text-slate-500 text-sm leading-relaxed">Yes, we are fully registered since 2015 and SARS/CSD compliant.</div></div>
+                </div>
+                <div class="faq-item border border-slate-200 rounded-2xl bg-white/80">
+                    <button class="w-full flex justify-between items-center p-6 text-left faq-trigger uppercase text-xs font-bold tracking-widest">
+                        Do you provide services nationwide?
+                        <i data-lucide="chevron-down" class="text-amber-500 chevron transition-transform duration-300"></i>
+                    </button>
+                    <div class="faq-content"><div class="p-6 pt-0 text-slate-500 text-sm leading-relaxed">Yes, we operate across all 9 provinces of South Africa.</div></div>
+                </div>
+                <div class="faq-item border border-slate-200 rounded-2xl bg-white/80">
+                    <button class="w-full flex justify-between items-center p-6 text-left faq-trigger uppercase text-xs font-bold tracking-widest">
+                        Are you a VAT registered vendor?
+                        <i data-lucide="chevron-down" class="text-amber-500 chevron transition-transform duration-300"></i>
+                    </button>
+                    <div class="faq-content"><div class="p-6 pt-0 text-slate-500 text-sm leading-relaxed">Yes, we are a registered VAT vendor for professional procurement.</div></div>
+                </div>
+                <div class="faq-item border border-slate-200 rounded-2xl bg-white/80">
+                    <button class="w-full flex justify-between items-center p-6 text-left faq-trigger uppercase text-xs font-bold tracking-widest">
+                        What is your quote turnaround time?
+                        <i data-lucide="chevron-down" class="text-amber-500 chevron transition-transform duration-300"></i>
+                    </button>
+                    <div class="faq-content"><div class="p-6 pt-0 text-slate-500 text-sm leading-relaxed">We aim to provide quotations within 24 to 48 hours for standard requests.</div></div>
+                </div>
+                <div class="faq-item border border-slate-200 rounded-2xl bg-white/80">
+                    <button class="w-full flex justify-between items-center p-6 text-left faq-trigger uppercase text-xs font-bold tracking-widest">
+                        Which sectors do you specialize in?
+                        <i data-lucide="chevron-down" class="text-amber-500 chevron transition-transform duration-300"></i>
+                    </button>
+                    <div class="faq-content"><div class="p-6 pt-0 text-slate-500 text-sm leading-relaxed">Energy & Utilities, Manufacturing, and Civil Engineering.</div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-20 md:py-32 glass-dark text-white reveal">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
+                <div class="text-center md:text-left">
+                    <h3 class="text-3xl md:text-5xl font-bold mb-10 italic uppercase">Let’s Power the Future.</h3>
+                    <div class="space-y-6">
+                        <div class="flex items-center gap-6">
+                            <div class="w-14 h-14 rounded-2xl bg-amber-500 flex items-center justify-center text-slate-950"><i data-lucide="phone"></i></div>
+                            <div><p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Office</p><p class="text-xl md:text-2xl font-bold">+27 84 025 9076</p></div>
+                        </div>
+                        <div class="flex items-center gap-6">
+                            <div class="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center text-white"><i data-lucide="mail"></i></div>
+                            <div><p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Email</p><p class="text-lg md:text-xl font-bold">info@mulkaenterprise.co.za</p></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-[2.5rem] p-8 shadow-2xl relative text-slate-900">
+                    <h3 class="text-2xl font-bold mb-8 uppercase">Send Inquiry</h3>
+                    <form class="space-y-4">
+                        <input type="text" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-5 py-4 focus:ring-2 focus:ring-amber-500 transition-all outline-none" placeholder="Your Name">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <input type="email" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-5 py-4 focus:ring-2 focus:ring-amber-500 transition-all outline-none" placeholder="Email Address">
+                            <input type="tel" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-5 py-4 focus:ring-2 focus:ring-amber-500 transition-all outline-none" placeholder="Phone Number">
+                        </div>
+                        <textarea rows="4" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-5 py-4 focus:ring-2 focus:ring-amber-500 transition-all outline-none resize-none" placeholder="How can we help?"></textarea>
+                        <button type="button" class="w-full bg-amber-500 text-slate-950 py-5 rounded-2xl font-black uppercase tracking-widest shadow-xl">Submit Inquiry</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Floating WhatsApp -->
+    <a href="https://wa.me/27840259076" target="_blank" class="fixed bottom-6 right-6 z-[100] bg-whatsapp text-white p-5 rounded-full shadow-2xl group animate-whatsapp transition-all hover:scale-110 active:scale-95" aria-label="Chat on WhatsApp">
+        <svg viewBox="0 0 24 24" class="w-7 h-7 fill-current" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    </a>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 text-white py-12 border-t border-white/5 relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <span class="text-xl font-black tracking-tighter uppercase mb-2 block">MULKA <span class="text-amber-500">ENTERPRISE</span></span>
+            <p class="text-gray-500 text-[10px] font-bold uppercase tracking-[0.2em] mb-6">Powering Infrastructure Since 2015</p>
+            <div class="text-gray-600 text-[10px] font-bold uppercase tracking-widest">&copy; <span id="year"></span> MULKA ENTERPRISE.</div>
+        </div>
+    </footer>
+
+    <script>
+        function initializeApp() {
+            lucide.createIcons();
+            const yearElement = document.getElementById('year');
+            if (yearElement) yearElement.textContent = new Date().getFullYear();
+
+            const revealCallback = (entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        entry.target.querySelectorAll('.counter').forEach(counter => animateCounter(counter));
+                    }
+                });
+            };
+            const observer = new IntersectionObserver(revealCallback, { threshold: 0.1 });
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+            function animateCounter(counter) {
+                if (counter.classList.contains('counted')) return;
+                const target = +counter.getAttribute('data-target');
+                let count = 0;
+                const update = () => {
+                    const speed = target / 30;
+                    if (count < target) {
+                        count += speed;
+                        counter.innerText = Math.ceil(count);
+                        requestAnimationFrame(update);
+                    } else {
+                        counter.innerText = target;
+                        counter.classList.add('counted');
+                    }
+                };
+                update();
+            }
+
+            const navbar = document.getElementById('navbar');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 40) {
+                    navbar.classList.add('bg-slate-950/90', 'backdrop-blur-md', 'py-3');
+                } else {
+                    navbar.classList.remove('bg-slate-950/90', 'backdrop-blur-md', 'py-3');
+                }
+            });
+
+            const menuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (menuBtn && mobileMenu) {
+                menuBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    mobileMenu.classList.toggle('hidden');
+                });
+                document.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+            }
+
+            document.querySelectorAll('.faq-trigger').forEach(trigger => {
+                trigger.addEventListener('click', () => {
+                    const item = trigger.closest('.faq-item');
+                    const isActive = item.classList.contains('active');
+                    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('active'));
+                    if (!isActive) item.classList.add('active');
+                });
+            });
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initializeApp);
+        else initializeApp();
+    </script>
+</body>
+</html>
